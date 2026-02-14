@@ -10,11 +10,13 @@ namespace AutoShorts.Worker
     {
         private readonly ILogger<Worker> _logger;
         private readonly VideoAssembler _assembler;
+        private readonly GitService _gitService;
 
-        public Worker(ILogger<Worker> logger, VideoAssembler assembler)
+        public Worker(ILogger<Worker> logger, VideoAssembler assembler, GitService gitService)
         {
             _logger = logger;
             _assembler = assembler;
+            _gitService = gitService;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -55,6 +57,9 @@ namespace AutoShorts.Worker
                         // _assembler.AssembleVideo(bgPath, overlayPath, subsPath, audioPath, outputPath);
                         
                         _logger.LogInformation($"Video would be generated at: {outputPath}");
+
+                        // 6. Autonomous Git Commit
+                        _gitService.CommitAsset(outputPath, script, trend.Title, trend.Summary);
                     }
                 }
                 catch (Exception ex)
